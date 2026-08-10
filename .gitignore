@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Dataset files 
+data/datasets/
+
+# Java / Gradle build artifacts
+solution/static-data-server/.gradle/
+solution/static-data-server/build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+__pycache__/
+
+# Env
+.env
+*.log
+
+solution/static-data-server/bin/
+
