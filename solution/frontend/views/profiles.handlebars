@@ -1,0 +1,65 @@
+{{#if notFound}}
+<div class="container py-5 text-center">
+  <h2>Profile not found</h2>
+  <a href="/" class="btn btn-accent">Back to Home</a>
+</div>
+{{else}}
+<section class="container py-5">
+  <div class="profile-header">
+    <div class="profile-avatar">{{profile.username.[0]}}</div>
+    <div>
+      <h1 class="profile-username mb-0">{{profile.username}}</h1>
+      <p class="text-muted mb-0">
+        {{#if profile.location}}{{profile.location}} &middot; {{/if}}
+        {{#if profile.joined}}Joined {{profile.joined}}{{/if}}
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8 order-lg-2">
+      <span class="detail-section-label">Activity</span>
+      <div class="stats-row">
+        <div class="stat-tile"><span class="stat-value">{{profile.watching}}</span><span class="stat-label">Watching</span></div>
+        <div class="stat-tile"><span class="stat-value">{{profile.completed}}</span><span class="stat-label">Completed</span></div>
+        <div class="stat-tile"><span class="stat-value">{{profile.on_hold}}</span><span class="stat-label">On Hold</span></div>
+        <div class="stat-tile"><span class="stat-value">{{profile.dropped}}</span><span class="stat-label">Dropped</span></div>
+        <div class="stat-tile"><span class="stat-value">{{profile.plan_to_watch}}</span><span class="stat-label">Plan to Watch</span></div>
+      </div>
+    </div>
+    <div class="col-lg-4 order-lg-1">
+      <div class="card info-card h-100">
+        <div class="card-body">
+          <h5 class="card-title" style="font-size:1rem;">Details</h5>
+          <ul class="list-unstyled mb-0">
+            <li class="mb-2"><span class="text-muted">Gender</span><br>{{#if profile.gender}}{{profile.gender}}{{else}}Not specified{{/if}}</li>
+            <li><span class="text-muted">Birthday</span><br>{{#if profile.birthday}}{{profile.birthday}}{{else}}Not specified{{/if}}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <div class="section-header">
+      <h4 class="section-title" style="font-size:1.1rem;">Favorites</h4>
+    </div>
+    {{#if favorites.length}}
+    <div class="anime-grid">
+      {{#each favorites}}
+      <a class="anime-card" href="/anime/{{id}}">
+        <div class="anime-card-frame">
+          <div class="anime-card-body text-center">
+            <p class="text-muted mb-1" style="font-size:0.75rem;">{{fav_type}}</p>
+            <h6 class="anime-card-title mb-0">#{{id}}</h6>
+          </div>
+        </div>
+      </a>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="empty-state"><p class="mb-0">No favorites listed.</p></div>
+    {{/if}}
+  </div>
+</section>
+{{/if}}

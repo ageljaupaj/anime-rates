@@ -1,0 +1,20 @@
+<a class="anime-card" href="/anime/{{mal_id}}">
+  <div class="anime-card-frame">
+    <div class="anime-card-image">
+      <img src="{{proxyImg image_url}}" alt="{{title}}" loading="lazy"
+        onerror="this.onerror=null;this.src='/img/placeholder.svg'">
+      {{#if score}}
+      <span class="score-badge">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 6.9L12 17l-6.3 3.8 1.7-6.9L2 9.2l7.1-.6L12 2z"/></svg>
+        {{formatScore score}}
+      </span>
+      {{/if}}
+    </div>
+    <div class="anime-card-body">
+      <h6 class="anime-card-title" title="{{title}}">{{title}}</h6>
+      {{#if type}}
+      <p class="anime-card-meta">{{type}}{{#if episodes}} &middot; {{episodes}} eps{{/if}}</p>
+      {{/if}}
+    </div>
+  </div>
+</a>

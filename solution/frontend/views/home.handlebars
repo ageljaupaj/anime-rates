@@ -1,0 +1,39 @@
+<section class="hero">
+  <div class="hero-inner">
+    <span class="hero-eyebrow">Anime Database</span>
+    <h1 class="hero-title">Discover your next favorite anime</h1>
+    <p class="hero-subtitle">Search across thousands of titles, characters, and creators.</p>
+    <form class="hero-search" role="search">
+      <div class="input-group">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+          <path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input type="search" class="form-control" name="q" placeholder="Search for an anime, character, or person..." required>
+        <button class="btn btn-accent" type="submit">Search</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="container py-5" id="top-rated">
+  <div class="section-header">
+    <h2 class="section-title">Top Rated Anime</h2>
+  </div>
+
+  {{#if notFound}}
+  <div class="alert alert-warning py-3 px-4 mb-4">Page not found.</div>
+  {{/if}}
+
+  {{#if topAnime.length}}
+  <div class="anime-grid">
+    {{#each topAnime}}
+      {{> animeCard}}
+    {{/each}}
+  </div>
+  {{else}}
+  <div class="empty-state">
+    <p class="mb-0">No featured anime available right now. Make sure the gateway and backend servers are running.</p>
+  </div>
+  {{/if}}
+</section>

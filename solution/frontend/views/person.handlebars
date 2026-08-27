@@ -1,0 +1,30 @@
+{{#if notFound}}
+<div class="container py-5 text-center">
+  <h2>Person not found</h2>
+  <a href="/" class="btn btn-accent">Back to Home</a>
+</div>
+{{else}}
+<section class="container py-5">
+  <div class="detail-layout">
+    <div class="detail-poster">
+      <img src="{{proxyImg person.image_url}}" alt="{{person.name}}"
+        onerror="this.onerror=null;this.src='/img/placeholder.svg'">
+    </div>
+    <div class="detail-body">
+      <h1 class="detail-title">{{person.name}}</h1>
+      {{#if person.given_name}}<p class="detail-title-jp">{{person.given_name}} {{person.family_name}}</p>{{/if}}
+
+      <div class="detail-meta-row">
+        {{#if person.birthday}}<span class="tag-badge">Born {{person.birthday}}</span>{{/if}}
+        {{#if person.relevant_location}}<span class="tag-badge">{{person.relevant_location}}</span>{{/if}}
+        {{#if person.favorites}}<span class="tag-badge">&#9825; {{person.favorites}} favorites</span>{{/if}}
+      </div>
+
+      <div class="detail-field">
+        <span class="detail-section-label">About</span>
+        <p class="synopsis">{{#if person.about}}{{person.about}}{{else}}No biography available.{{/if}}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{{/if}}

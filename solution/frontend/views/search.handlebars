@@ -1,0 +1,108 @@
+<section class="container py-5">
+  <h1 class="detail-title mb-4" style="font-size:1.6rem;">Search Results{{#if query}} for &quot;{{query}}&quot;{{/if}}</h1>
+
+  {{#if error}}
+  <div class="alert alert-danger py-3 px-4 mb-4">Something went wrong while searching: {{error}}</div>
+  {{/if}}
+
+  {{#unless query}}
+  <div class="empty-state">
+    <p class="mb-0">Enter a search term above to find anime, characters, or people.</p>
+  </div>
+  {{/unless}}
+
+  {{#if results}}
+  <ul class="nav-tabs-clean" id="searchTabs" role="tablist">
+    <li role="presentation">
+      <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-anime" type="button">Anime ({{counts.anime}})</button>
+    </li>
+    <li role="presentation">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-characters" type="button">Characters ({{counts.characters}})</button>
+    </li>
+    <li role="presentation">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-persons" type="button">People ({{counts.persons}})</button>
+    </li>
+    <li role="presentation">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-profiles" type="button">Profiles ({{counts.profiles}})</button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="tab-anime" role="tabpanel">
+      {{#if results.anime.length}}
+      <div class="anime-grid">
+        {{#each results.anime}}
+          {{> animeCard}}
+        {{/each}}
+      </div>
+      {{else}}
+      <div class="empty-state"><p class="mb-0">No matching anime found.</p></div>
+      {{/if}}
+    </div>
+
+    <div class="tab-pane fade" id="tab-characters" role="tabpanel">
+      {{#if results.characters.length}}
+      <div class="result-list">
+        {{#each results.characters}}
+        <a class="result-item" href="/character/{{character_mal_id}}">
+          {{#if image}}
+          <img class="result-thumb" src="{{proxyImg image}}" alt="{{name}}"
+            onerror="this.onerror=null;this.src='/img/placeholder.svg'">
+          {{else}}
+          <span class="result-thumb-fallback">{{name.[0]}}</span>
+          {{/if}}
+          <div>
+            <p class="result-name">{{name}}</p>
+            {{#if name_kanji}}<p class="result-detail">{{name_kanji}}</p>{{/if}}
+          </div>
+        </a>
+        {{/each}}
+      </div>
+      {{else}}
+      <div class="empty-state"><p class="mb-0">No matching characters found.</p></div>
+      {{/if}}
+    </div>
+
+    <div class="tab-pane fade" id="tab-persons" role="tabpanel">
+      {{#if results.persons.length}}
+      <div class="result-list">
+        {{#each results.persons}}
+        <a class="result-item" href="/person/{{person_mal_id}}">
+          {{#if image_url}}
+          <img class="result-thumb" src="{{proxyImg image_url}}" alt="{{name}}"
+            onerror="this.onerror=null;this.src='/img/placeholder.svg'">
+          {{else}}
+          <span class="result-thumb-fallback">{{name.[0]}}</span>
+          {{/if}}
+          <div>
+            <p class="result-name">{{name}}</p>
+            {{#if relevant_location}}<p class="result-detail">{{relevant_location}}</p>{{/if}}
+          </div>
+        </a>
+        {{/each}}
+      </div>
+      {{else}}
+      <div class="empty-state"><p class="mb-0">No matching people found.</p></div>
+      {{/if}}
+    </div>
+
+    <div class="tab-pane fade" id="tab-profiles" role="tabpanel">
+      {{#if results.profiles.length}}
+      <div class="result-list">
+        {{#each results.profiles}}
+        <a class="result-item" href="/profiles/{{username}}">
+          <span class="result-thumb-fallback">{{username.[0]}}</span>
+          <div>
+            <p class="result-name">{{username}}</p>
+            {{#if location}}<p class="result-detail">{{location}}</p>{{/if}}
+          </div>
+        </a>
+        {{/each}}
+      </div>
+      {{else}}
+      <div class="empty-state"><p class="mb-0">No matching profiles found.</p></div>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
+</section>

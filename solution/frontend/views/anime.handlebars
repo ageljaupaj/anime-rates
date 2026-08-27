@@ -1,0 +1,90 @@
+{{#if notFound}}
+<div class="container py-5 text-center">
+  <h2>Anime not found</h2>
+  <p class="text-muted">We couldn't find details for this title. It may not exist in the static data server yet.</p>
+  <a href="/" class="btn btn-accent">Back to Home</a>
+</div>
+{{else}}
+<section class="container py-5">
+  <div class="detail-layout">
+    <div class="detail-poster">
+      <img src="{{proxyImg anime.image_url}}" alt="{{anime.title}}"
+        onerror="this.onerror=null;this.src='/img/placeholder.svg'">
+    </div>
+    <div class="detail-body">
+      <h1 class="detail-title">{{anime.title}}</h1>
+      {{#if anime.title_japanese}}<p class="detail-title-jp">{{anime.title_japanese}}</p>{{/if}}
+
+      <div class="detail-meta-row">
+        {{#if anime.score}}
+        <span class="score-badge-lg">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 6.9L12 17l-6.3 3.8 1.7-6.9L2 9.2l7.1-.6L12 2z"/></svg>
+          {{formatScore anime.score}}
+          {{#if anime.scored_by}}<span class="score-count">({{anime.scored_by}} votes)</span>{{/if}}
+        </span>
+        {{/if}}
+        {{#if anime.type}}<span class="tag-badge">{{anime.type}}</span>{{/if}}
+        {{#if anime.episodes}}<span class="tag-badge">{{anime.episodes}} episodes</span>{{/if}}
+        {{#if anime.status}}<span class="tag-badge">{{anime.status}}</span>{{/if}}
+        {{#if anime.season}}<span class="tag-badge">{{anime.season}} {{anime.year}}</span>{{/if}}
+      </div>
+
+      {{#if anime.genres}}
+      <div class="detail-field">
+        <span class="detail-section-label">Genres</span>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="tag-badge genre-tag">{{anime.genres}}</span>
+        </div>
+      </div>
+      {{/if}}
+
+      {{#if anime.studios}}
+      <p class="mb-3"><strong>Studios:</strong> <span class="text-muted">{{anime.studios}}</span></p>
+      {{/if}}
+
+      <div class="detail-field">
+        <span class="detail-section-label">Synopsis</span>
+        <p class="synopsis">{{#if anime.synopsis}}{{anime.synopsis}}{{else}}No synopsis available.{{/if}}</p>
+      </div>
+    </div>
+  </div>
+
+  {{#if stats}}
+  <div class="mt-5">
+    <div class="section-header">
+      <h4 class="section-title" style="font-size:1.1rem;">Community Stats</h4>
+    </div>
+    <div class="stats-row">
+      <div class="stat-tile"><span class="stat-value">{{stats.watching}}</span><span class="stat-label">Watching</span></div>
+      <div class="stat-tile"><span class="stat-value">{{stats.completed}}</span><span class="stat-label">Completed</span></div>
+      <div class="stat-tile"><span class="stat-value">{{stats.on_hold}}</span><span class="stat-label">On Hold</span></div>
+      <div class="stat-tile"><span class="stat-value">{{stats.dropped}}</span><span class="stat-label">Dropped</span></div>
+      <div class="stat-tile"><span class="stat-value">{{stats.plan_to_watch}}</span><span class="stat-label">Plan to Watch</span></div>
+      <div class="stat-tile"><span class="stat-value">{{stats.total}}</span><span class="stat-label">Total</span></div>
+    </div>
+  </div>
+  {{/if}}
+
+  {{#if recommendations.length}}
+  <div class="mt-5">
+    <div class="section-header">
+      <h4 class="section-title" style="font-size:1.1rem;">Recommended If You Liked This</h4>
+    </div>
+    <div class="scroll-row">
+      {{#each recommendations}}
+      <a class="anime-card" href="/anime/{{recommendation_mal_id}}">
+        <div class="anime-card-frame">
+          <div class="anime-card-image">
+            <img src="https://placehold.co/300x450/151f2e/7c8a9a?text=Anime+{{recommendation_mal_id}}" alt="Anime {{recommendation_mal_id}}" loading="lazy">
+          </div>
+          <div class="anime-card-body">
+            <h6 class="anime-card-title mb-0">Anime #{{recommendation_mal_id}}</h6>
+          </div>
+        </div>
+      </a>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+</section>
+{{/if}}
