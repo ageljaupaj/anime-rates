@@ -1,140 +1,66 @@
-# Anime Data Aggregation Service — Project Report
+# Anime Data Aggregation Service - Project Report
 
-**Course:** TWEB + IUM, Universita di Torino, 2025-2026
+## Introduction
+This report outlines my solution for the TWEB 2025-2026 assignment. I built a system to help fans and journalists explore and analyze anime data. The project includes a Handlebars frontend, an Express API gateway, a Java Spring Boot server for static data, and an Express server for dynamic data, backed by Postgres and MongoDB databases. I also used Jupyter Notebooks for data analysis.
 
----
+## 1. The Server Architecture & Databases
+### Solution: Design and Motivations
+I split the data exactly as requested: static data (anime details, characters, people) goes into a PostgreSQL database because its structure doesn't change much and fits relational tables perfectly. The dynamic data (reviews, ratings, profiles) goes into MongoDB because it changes fast, and document-based NoSQL databases are great at handling that.
 
-## 1. Project Overview
+I used a Java Spring Boot server to manage the Postgres database, and an Express server to manage MongoDB. To route user requests, I built a fast Express "Gateway" server that just forwards Axios requests to the correct backend server. This way, the frontend only ever talks to one API.
 
-The project is a web-based anime data aggregation service built on a microservices architecture. It provides browsing, searching, and exploration of anime, characters, and people data sourced from MyAnimeList datasets. The system is split into two parts: a web application (TWEB) and data analysis notebooks (IUM).
+### Issues
+One major issue I had was importing the massive 4.3 GB `ratings.csv` file into MongoDB without crashing the computer out of memory. I solved this by using the `csv-parser` library to stream the file and insert documents in batches of 10,000, pausing the stream while it saves. I used AI to help me write the exact syntax for the stream pausing and resuming logic, because managing memory limits was a bit complex.
 
-## 2. Architecture (Part 1 — TWEB)
+### Requirements
+This setup perfectly complies with the requirement to have a central Express server and two backend servers (one Java, one Express) connecting to Mongo and Postgres.
 
-The system consists of four independently running services:
+### Limitations
+A limitation is that the Gateway server currently trusts the backend servers completely. If the Java server goes down, the Gateway just passes a 502 error to the frontend and the page breaks. In a real-world scenario, I could add a caching layer (like Redis) so the site still works even if a backend server briefly crashes.
 
-```
-[Browser]  -->  [Frontend :8080]  -->  [Gateway :3000]  --> [Static Data Server :3002]
-                                                        --> [Dynamic Data Server :3001]
-```
+## 2. The Web Interface (Frontend)
+### Solution: Design and Motivations
+For the frontend, I built a classic Node/Express server using `express-handlebars` to render HTML on the server. I used Bootstrap 5 for styling to make it responsive on mobile phones. The frontend server only talks to my Gateway API using `axios`, keeping it completely separated from the databases.
 
-**Frontend Server (port 8080)** — Node.js/Express with express-handlebars for server-side rendering. Serves HTML pages styled with Bootstrap 5. Communicates exclusively with the Gateway Server via Axios. Includes an image proxy endpoint to load images from external CDNs.
+### Issues
+A big challenge I ran into was fetching images from MyAnimeList. My browser kept getting "403 Forbidden" errors because the image host blocks hotlinking. I solved this by creating a simple image proxy route on my frontend server that downloads the image on the server side and sends it to the browser. AI helped me figure out that I needed to forge the `Referer` header in the Axios request to trick the CDN into giving me the images.
 
-**Gateway Server (port 3000)** — Node.js/Express acting as the single entry point for API calls. Routes requests to the appropriate backend server using Axios. Handles error forwarding and response normalization (e.g., unwrapping Spring Boot `Page` objects). Exposes Swagger documentation at `/api-docs`.
+### Requirements
+This strictly meets the requirement to use an HTML+Javascript+CSS+Bootstrap+Handlebars page. I did not use React or any banned frameworks.
 
-**Static Data Server (port 3002)** — Java Spring Boot 2.7.18 with Spring Data JPA, backed by PostgreSQL 17. Stores anime details, characters, and person data in 8 relational tables. Provides paginated REST endpoints with search capabilities. Exposes Swagger documentation via springdoc-openapi.
+### Limitations
+Since I am using server-side rendering with Handlebars, every time the user clicks a link, the whole page reloads. A Single Page Application (SPA) would be smoother, but I stuck to Handlebars to strictly follow the assignment rules. 
 
-**Dynamic Data Server (port 3001)** — Node.js/Express with Mongoose, backed by MongoDB 7. Stores user-generated content: profiles, favorites, ratings, recommendations, and stats across 5 collections. Exposes Swagger documentation at `/api-docs`.
+## 3. Data Analytics (Jupyter Notebooks)
+### Solution: Design and Motivations
+I created two Jupyter notebooks (`analysis_exploration.ipynb` and `analysis_advanced.ipynb`) to explore the CSV files using Pandas and Seaborn. I looked at things like the distribution of scores, the number of anime produced per year, and how different genres correlate with high ratings to help journalists find interesting stories.
 
-### 2.1 Database Infrastructure
+### Issues
+Joining the massive `ratings.csv` with the `details.csv` crashed my laptop due to RAM limits. I had to filter out low-rated or rarely-rated anime first before doing the data merges for the advanced graphs.
 
-Both databases run via Docker Compose:
+### Requirements
+This fulfills the requirement to make sense of the data and provide analytics for journalists.
 
-- **PostgreSQL 17** (port 5432) — database `anime_static`, 8 tables: `details`, `character`, `character_anime_work`, `character_nickname`, `person_details`, `person_alternate_name`, `person_anime_work`, `person_voice_work`.
-- **MongoDB 7** (port 27017) — database `anime_dynamic`, 5 collections: `profiles`, `favs`, `ratings`, `recommendations`, `stats`.
+### Limitations
+The analysis is currently static. If the CSV files update in the future, someone has to manually re-run the notebooks to get the new graphs.
 
-### 2.2 Data Import
+## Conclusions
+Building this project taught me how to connect completely different technologies together. I learned that the hardest part isn't usually writing the database queries, but rather handling the network errors, data formatting, and CORS issues when multiple servers talk to each other.
 
-Two Node.js scripts import CSV datasets into the databases:
+## Division of Work
+Since I worked on this project alone, I completed all parts of the solution myself, including the database imports, the Java and Express servers, the frontend UI, and the Python notebooks.
 
-- `import-postgres.js` — streams each CSV file, batches rows (2000 per batch), and inserts into PostgreSQL with `ON CONFLICT DO NOTHING` for idempotent imports. Creates tables with full schema definitions.
-- `import-mongodb.js` — streams CSV files with batches of 10,000 documents, uses `insertMany`, and creates indexes on the `ratings` collection (`username`, `anime_id`) after import.
+## Extra Information
+No extra configuration is needed. To run the project on a standard computer:
+1. Run `docker-compose up -d` to start the databases.
+2. In `solution/data-import/`, run `npm install`, then `node import-postgres.js` and `node import-mongodb.js`.
+3. Start the Java server: in `solution/static-data-server/`, run `./gradlew bootRun`.
+4. Start the Dynamic server: in `solution/dynamic-data-server/`, run `npm install` and `npm start`.
+5. Start the Gateway: in `solution/gateway-server/`, run `npm install` and `npm start`.
+6. Start the Frontend: in `solution/frontend/`, run `npm install` and `npm start`.
+7. Open `http://localhost:8080` in your browser.
 
-The 13 CSV source files include the large `ratings.csv` (~124 million rows, ~4.3 GB).
-
-### 2.3 Key Features
-
-- **Home page** — displays top-rated anime with cover images, scores, and metadata.
-- **Search** — unified search across anime, characters, and people with paginated results.
-- **Detail pages** — anime details (synopsis, genres, studios, score), character profiles (anime appearances, nicknames), and person profiles (voice roles, anime works).
-- **User profiles** — viewing user statistics and favorites from the dynamic data store.
-- **Responsive design** — Bootstrap 5 grid system, mobile-friendly layout.
-- **Image proxy** — server-side proxy to load images from MAL CDN, setting the appropriate `Referer` header.
-
-### 2.4 API Documentation
-
-All three backend servers expose interactive Swagger UI documentation:
-
-| Server | Swagger URL |
-|---|---|
-| Gateway | `http://localhost:3000/api-docs` |
-| Dynamic Data | `http://localhost:3001/api-docs` |
-| Static Data | `http://localhost:3002/swagger-ui/index.html` |
-
-### 2.5 Technologies & Libraries
-
-| Component | Stack |
-|---|---|
-| Frontend | Express 5, express-handlebars 9, Axios, Bootstrap 5 (CDN) |
-| Gateway | Express 5, Axios, swagger-jsdoc, swagger-ui-express |
-| Static Data | Spring Boot 2.7.18, Java 11, Spring Data JPA, PostgreSQL driver, springdoc-openapi 1.7.0 |
-| Dynamic Data | Express 5, Mongoose 9, swagger-jsdoc, swagger-ui-express |
-| Data Import | Node.js, pg (PostgreSQL client), mongodb (native driver), csv-parser |
-| Infrastructure | Docker Compose (PostgreSQL 17, MongoDB 7) |
-
-No unauthorized third-party libraries are used. All inter-service communication uses Axios exclusively.
-
-## 3. Data Analysis (Part 2 — IUM)
-
-Two Jupyter Notebooks perform data analysis using Pandas and Seaborn on the same CSV datasets.
-
-### 3.1 Exploratory Data Analysis (`analysis_exploration.ipynb`)
-
-Covers 12 analysis sections:
-
-1. **Dataset Overview** — shape, columns, data types, missing values for each dataset.
-2. **Anime Type Distribution** — bar chart of TV, Movie, OVA, ONA, Special, Music.
-3. **Score Distribution** — histogram of anime scores with density curve.
-4. **Top 20 Highest Rated** — horizontal bar chart of best-rated anime.
-5. **Production Over Years** — line chart of anime produced per year.
-6. **Genre Analysis** — frequency of genres across all anime.
-7. **Studio Analysis** — most prolific studios by anime count.
-8. **User Profile Analysis** — distributions of watching, completed, dropped counts.
-9. **Rating Patterns** — distribution of user scores and watch statuses.
-10. **Most Favorited Characters** — top characters by favorite count.
-11. **Correlation Analysis** — heatmap of numeric feature correlations.
-12. **Summary** — key findings from the exploratory analysis.
-
-### 3.2 Advanced Analytics (`analysis_advanced.ipynb`)
-
-Covers 10 analysis sections:
-
-1. **Seasonal Trends** — anime count and average score by season.
-2. **Episode Count vs Score** — scatter plot examining the relationship.
-3. **Source Material Analysis** — comparison of scores by source (manga, light novel, original, etc.).
-4. **User Engagement Metrics** — members vs. score, favorites vs. popularity.
-5. **Recommendation Network** — analysis of the recommendation graph structure.
-6. **Score Vote Distribution** — distribution of how many users scored each anime.
-7. **Favorites Analysis** — patterns in user favorites across anime types.
-8. **Demographics & Rating** — how demographic tags relate to scores.
-9. **Summary Statistics Dashboard** — consolidated visual summary.
-10. **Conclusion** — overall findings and insights.
-
-Both notebooks use `sns.set_theme(style='darkgrid')` for consistent styling and load data from `../../data/datasets/`.
-
-## 4. How to Run
-
-1. Start databases: `docker-compose up -d`
-2. Import data: `cd solution/data-import && npm install && node import-postgres.js && node import-mongodb.js`
-3. Start Static Data Server: `cd solution/static-data-server && ./gradlew bootRun`
-4. Start Dynamic Data Server: `cd solution/dynamic-data-server && npm install && npm start`
-5. Start Gateway Server: `cd solution/gateway-server && npm install && npm start`
-6. Start Frontend: `cd solution/frontend && npm install && npm start`
-7. Open `http://localhost:8080`
-
-For notebooks: `cd solution/notebooks && jupyter notebook`
-
-## 5. Project Structure
-
-```
-project/
-├── docker-compose.yml
-├── data/datasets/               # 13 CSV source files
-├── solution/
-│   ├── frontend/                # Express + Handlebars (port 8080)
-│   ├── gateway-server/          # Express API gateway (port 3000)
-│   ├── static-data-server/      # Spring Boot + PostgreSQL (port 3002)
-│   ├── dynamic-data-server/     # Express + MongoDB (port 3001)
-│   ├── data-import/             # CSV import scripts
-│   └── notebooks/               # Jupyter analysis notebooks
-└── report/                      # This report
-```
+## Bibliography
+1. Express documentation: https://expressjs.com/
+2. Spring Boot documentation: https://spring.io/projects/spring-boot
+3. I used Generative AI (ChatGPT/Claude) for troubleshooting the MongoDB batch import stream limits in Node.js, and for writing the Axios image proxy to bypass the 403 Forbidden image errors from MyAnimeList.
